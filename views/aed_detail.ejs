@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title><%= data.name %></title>
+</head>
+<body>
+  <h2><%= data.name %>の詳細</h2>
+  <table>
+    <tr><th>項目</th><th>データ</th></tr>
+    <tr><td>ID</td><td><%= data.id %></td></tr>
+    <tr><td>施設名</td><td><%= data.name %></td></tr>
+    <tr><td>住所</td><td><%= data.adr || '不明' %></td></tr>
+    <tr><td>設置場所</td><td><%= data.lct || '不明' %></td></tr>
+    <tr><td>電話番号</td><td><%= data.tel || 'なし' %></td></tr>
+    <tr><td>緯度・経度</td><td><%= data.lat %>, <%= data.lng %></td></tr>
+  </table>
+  <a href="/aed">AED一覧に戻る</a>
+</body>
+</html>

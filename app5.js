@@ -23,6 +23,25 @@ let station2 = [
   { id:7, code:"JE18", name:"蘇我駅", change:"内房線，外房線", passengers:31328, distance:43.0 },
 ];
 
+const aed = require("./aed");
+
+app.get("/aed", (req, res) => {
+  // 本来ならここにDBとのやり取りが入る
+  res.render('aed', {data: aed} );
+});
+
+app.get("/aed/:number", (req, res) => {
+  // 本来ならここにDBとのやり取りが入る
+  const number = req.params.number;
+  const detail = aed[ number ];
+  // 存在しない番号が指定されたら一覧に戻す
+  if( !detail ) {
+    res.redirect('/aed');
+    return;
+  }
+  res.render('aed_detail', {data: detail} );
+});
+
 app.get("/keiyo2", (req, res) => {
   // 本来ならここにDBとのやり取りが入る
   res.render('keiyo2', {data: station2} );
