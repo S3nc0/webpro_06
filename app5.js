@@ -3,6 +3,8 @@ const app = express();
 
 app.set('view engine', 'ejs');
 app.use("/public", express.static(__dirname + "/public"));
+// POSTのリクエストボディ（req.body）を使うための設定
+app.use(express.urlencoded({ extended: true }));
 
 let station = [
   { id:1, code:"JE01", name:"東京駅"},
@@ -42,11 +44,21 @@ app.get("/aed/:number", (req, res) => {
   res.render('aed_detail', {data: detail} );
 });
 
+// ---- 京葉線データベースアプリ（keiyo2）のCRUD ----
+
+// 一覧
 app.get("/keiyo2", (req, res) => {
   // 本来ならここにDBとのやり取りが入る
   res.render('keiyo2', {data: station2} );
 });
 
+// Create（新規登録フォームの表示）
+// ※ /keiyo2/:number より先に書かないと "create" が番号として扱われてしまう
+app.get("/keiyo2/create", (req, res) => {
+  res.redirect('/public/keiyo2_new.html');
+});
+
+// Read（詳細表示）
 app.get("/keiyo2/:number", (req, res) => {
   // 本来ならここにDBとのやり取りが入る
   const number = req.params.number;
@@ -56,7 +68,64 @@ app.get("/keiyo2/:number", (req, res) => {
     res.redirect('/keiyo2');
     return;
   }
-  res.render('keiyo2_detail', {data: detail} );
+  res.render('keiyo2_detail', {id: number, data: detail} );
+});
+
+// Delete
+app.get("/keiyo2/delete/:number", (req, res) => {
+  // 本来ならここにDBとのやり取りが入る
+  const number = Number( req.params.number );
+  // 存在しない番号の場合は何もせずに一覧に戻す
+  if( Number.isInteger( number ) && station2[ number ] ) {
+    station2.splice( number, 1 );
+  }
+  res.redirect('/keiyo2');
+});
+
+// Create（新規登録の処理）
+app.post("/keiyo2", (req, res) => {
+  // 本来ならここにDBとのやり取りが入る
+  // 削除後に length + 1 を使うとIDが重複するので，今ある最大のID + 1 にする
+  const id = Math.max( 0, ...station2.map( (row) => row.id ) ) + 1;
+  const code = req.body.code;
+  const name = req.body.name;
+  const change = req.body.change;
+  const passengers = Number( req.body.passengers );
+  const distance = Number( req.body.distance );
+  station2.push( { id: id, code: code, name: name, change: change, passengers: passengers, distance: distance } );
+  console.log( station2 );
+  // 再読み込みによる二重登録を防ぐため一覧へリダイレクトする
+  res.redirect('/keiyo2');
+});
+
+// Edit（編集フォームの表示）
+app.get("/keiyo2/edit/:number", (req, res) => {
+  // 本来ならここにDBとのやり取りが入る
+  const number = req.params.number;
+  const detail = station2[ number ];
+  if( !detail ) {
+    res.redirect('/keiyo2');
+    return;
+  }
+  res.render('keiyo2_edit', {id: number, data: detail} );
+});
+
+// Update
+app.post("/keiyo2/update/:number", (req, res) => {
+  // 本来は各項目が正しいか厳重にチェックする
+  // 本来ならここにDBとのやり取りが入る
+  const detail = station2[ req.params.number ];
+  if( !detail ) {
+    res.redirect('/keiyo2');
+    return;
+  }
+  detail.code = req.body.code;
+  detail.name = req.body.name;
+  detail.change = req.body.change;
+  detail.passengers = Number( req.body.passengers );
+  detail.distance = Number( req.body.distance );
+  console.log( station2 );
+  res.redirect('/keiyo2/' + req.params.number );
 });
 
 app.get("/keiyo", (req, res) => {

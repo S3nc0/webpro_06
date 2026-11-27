@@ -12,9 +12,12 @@
     <tr><td>駅コード</td><td><%= data.code %></td></tr>
     <tr><td>駅名</td><td><%= data.name %></td></tr>
     <tr><td>乗り換え線</td><td><%= data.change || 'なし' %></td></tr>
-    <tr><td>乗降客数</td><td><%= data.passengers.toLocaleString() %>人</td></tr>
+    <tr><td>乗降客数</td><td><%= Number( data.passengers ).toLocaleString() %>人</td></tr>
     <tr><td>東京駅からの距離</td><td><%= data.distance %>km</td></tr>
   </table>
+  <a href="/keiyo2/edit/<%= id %>">編集</a>
+  <!-- 誤操作を防ぐため，削除前に確認ダイアログを出す -->
+  <a href="/keiyo2/delete/<%= id %>" onclick="return confirm('<%= data.name %>を削除しますか？');">削除</a>
   <a href="/keiyo2">駅一覧に戻る</a>
 </body>
 </html>
